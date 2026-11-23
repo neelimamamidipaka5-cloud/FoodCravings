@@ -1,0 +1,115 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | Food Cravings</title>
+
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+
+    <style>
+        .signup-container {
+            max-width: 480px;
+            margin: 70px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .signup-container h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .signup-container p {
+            color: #777;
+            text-align: center;
+        }
+
+        .signup-container form p {
+            text-align: left;
+            margin: 18px 0;
+        }
+
+        .signup-container input {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .signup-container button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #e87532;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .signup-container button:hover {
+            background: #c95d22;
+        }
+
+        .signup-container .bottom-text {
+            margin-top: 20px;
+        }
+
+        .signup-container a {
+            color: #e87532;
+            text-decoration: none;
+        }
+
+        .signup-container .helptext {
+            display: block;
+            font-size: 12px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .signup-container ul.errorlist {
+            color: #c0392b;
+            font-size: 13px;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="signup-container">
+
+        <h1>Create Account 🍔</h1>
+
+        <p>Join Food Cravings and discover delicious food!</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">Create My Account</button>
+        </form>
+
+        <p class="bottom-text">
+            Already have an account?
+            <a href="#">Login</a>
+        </p>
+
+        <p>
+            <a href="{% url 'home' %}">← Back to Home</a>
+        </p>
+
+    </div>
+
+</body>
+</html>

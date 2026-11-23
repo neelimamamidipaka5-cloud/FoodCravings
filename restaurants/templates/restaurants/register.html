@@ -1,0 +1,194 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Registration | Food Cravings</title>
+
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+
+    <style>
+        .owner-container {
+            min-height: 100vh;
+            padding: 50px 20px;
+            background: #fffaf5;
+        }
+
+        .owner-card {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+        }
+
+        .owner-card h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .section-heading {
+            margin: 25px 0 15px;
+            color: #e85d04;
+            font-size: 19px;
+        }
+
+        .owner-card label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .owner-card input,
+        .owner-card textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .owner-card p {
+            margin-bottom: 18px;
+        }
+
+        .owner-card button {
+            width: 100%;
+            padding: 14px;
+            background: #e85d04;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .owner-card button:hover {
+            background: #d9480f;
+        }
+
+        .errorlist {
+            color: #d00000;
+            font-size: 13px;
+        }
+
+        .owner-note {
+            background: #fff3e8;
+            padding: 15px;
+            border-radius: 8px;
+            color: #76502f;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="owner-container">
+    <div class="owner-card">
+
+        <h1>Partner With Food Cravings 🍽️</h1>
+
+        <p class="subtitle">
+            Register your restaurant and reach more food lovers!
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <h3 class="section-heading">Owner Information</h3>
+
+            {{ owner_form.non_field_errors }}
+
+            <p>
+                {{ owner_form.first_name.label_tag }}
+                {{ owner_form.first_name }}
+                {{ owner_form.first_name.errors }}
+            </p>
+
+            <p>
+                {{ owner_form.last_name.label_tag }}
+                {{ owner_form.last_name }}
+                {{ owner_form.last_name.errors }}
+            </p>
+
+            <p>
+                {{ owner_form.email.label_tag }}
+                {{ owner_form.email }}
+                {{ owner_form.email.errors }}
+            </p>
+
+            <p>
+                {{ owner_form.password1.label_tag }}
+                {{ owner_form.password1 }}
+                {{ owner_form.password1.errors }}
+            </p>
+
+            <p>
+                {{ owner_form.password2.label_tag }}
+                {{ owner_form.password2 }}
+                {{ owner_form.password2.errors }}
+            </p>
+
+            <h3 class="section-heading">Restaurant Information</h3>
+
+            {{ restaurant_form.non_field_errors }}
+
+            <p>
+                {{ restaurant_form.restaurant_name.label_tag }}
+                {{ restaurant_form.restaurant_name }}
+                {{ restaurant_form.restaurant_name.errors }}
+            </p>
+
+            <p>
+                {{ restaurant_form.owner_name.label_tag }}
+                {{ restaurant_form.owner_name }}
+                {{ restaurant_form.owner_name.errors }}
+            </p>
+
+            <p>
+                {{ restaurant_form.phone_number.label_tag }}
+                {{ restaurant_form.phone_number }}
+                {{ restaurant_form.phone_number.errors }}
+            </p>
+
+            <p>
+                {{ restaurant_form.address.label_tag }}
+                {{ restaurant_form.address }}
+                {{ restaurant_form.address.errors }}
+            </p>
+
+            <p>
+                {{ restaurant_form.description.label_tag }}
+                {{ restaurant_form.description }}
+                {{ restaurant_form.description.errors }}
+            </p>
+
+            <button type="submit">Submit Registration</button>
+        </form>
+
+        <div class="owner-note">
+            Your restaurant application will remain pending until
+            our administration team reviews and approves it.
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
