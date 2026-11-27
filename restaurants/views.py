@@ -1,8 +1,9 @@
 
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from django.db import transaction
 
+from .models import Restaurant
 from .forms import OwnerSignUpForm, RestaurantRegistrationForm
 
 
@@ -34,5 +35,27 @@ def owner_signup(request):
         {
             "owner_form": owner_form,
             "restaurant_form": restaurant_form,
+        }
+    )
+
+
+def restaurant_detail(request, pk):
+
+    restaurant = get_object_or_404(
+        Restaurant,
+        pk=pk,
+        status=Restaurant.Status.APPROVED
+    )
+
+    menu_items = restaurant.menu_items.filter(
+        is_available=True
+    )
+
+    return render(
+        request,
+        "restaurants/detail.html",
+        {
+            "restaurant": restaurant,
+            "menu_items": menu_items,
         }
     )

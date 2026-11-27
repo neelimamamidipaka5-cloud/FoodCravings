@@ -1,0 +1,745 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ restaurant.restaurant_name }} | Food Cravings</title>
+
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+
+    <style>
+        .restaurant-detail {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .restaurant-banner {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            background: white;
+            padding: 20px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+            margin-bottom: 35px;
+        }
+
+        .restaurant-banner img {
+            width: 240px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+
+        .restaurant-banner h1 {
+            margin-bottom: 10px;
+        }
+
+        .menu-heading {
+            margin-bottom: 25px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 250px));
+            justify-content: center;
+            gap: 22px;
+        }
+
+        .menu-card {
+            width: 100%;
+            max-width: 250px;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.07);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 22px rgba(0,0,0,0.12);
+        }
+
+        .menu-card img {
+            display: block;
+            width: 100%;
+            height: 155px;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .menu-info {
+            padding: 16px;
+        }
+
+        .menu-info h3 {
+            margin-bottom: 8px;
+        }
+
+        .menu-description {
+            color: #777;
+            font-size: 14px;
+            min-height: 35px;
+        }
+
+        .menu-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .menu-price {
+            color: #f36b35;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .add-cart-btn {
+            border: none;
+            background: #f36b35;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-cart-btn:hover {
+            background: #d95320;
+        }
+
+        .empty-menu {
+            text-align: center;
+            padding: 40px;
+            color: #777;
+        }
+
+        /* CART OVERLAY */
+        .cart-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(20, 15, 12, 0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .cart-content {
+            width: 100%;
+            max-width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 15px 50px rgba(0,0,0,.2);
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .cart-header h2 {
+            margin: 0;
+            color: #30241f;
+        }
+
+        .close-cart {
+            border: none;
+            background: #fff0e9;
+            color: #f36b35;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item img {
+            width: 75px;
+            height: 75px;
+            object-fit: cover;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .cart-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cart-item-info h4 {
+            margin: 0 0 5px;
+            color: #30241f;
+        }
+
+        .cart-item-info p {
+            margin: 0;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .cart-item-price {
+            font-weight: bold;
+            color: #f36b35;
+            margin-top: 5px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 9px;
+        }
+
+        .quantity-controls button {
+            width: 27px;
+            height: 27px;
+            border: none;
+            border-radius: 7px;
+            background: #fff0e9;
+            color: #f36b35;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        .remove-item {
+            border: none;
+            background: transparent;
+            color: #d9534f;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .cart-summary {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #eee;
+        }
+
+        .cart-summary div {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .cart-total {
+            font-size: 21px;
+            font-weight: bold;
+            color: #f36b35;
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .cart-actions button {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .continue-btn {
+            background: #f4f0ed;
+            color: #493a32;
+        }
+
+        .checkout-btn {
+            background: #f36b35;
+            color: white;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 35px 10px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            .restaurant-banner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .restaurant-banner img {
+                width: 100%;
+                height: 190px;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .menu-card {
+                max-width: none;
+            }
+
+            .menu-card img {
+                height: 125px;
+            }
+
+            .menu-info {
+                padding: 12px;
+            }
+
+            .cart-content {
+                padding: 20px 15px;
+            }
+
+            .cart-item {
+                gap: 9px;
+            }
+
+            .cart-item img {
+                width: 60px;
+                height: 60px;
+            }
+
+            .cart-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav style="padding: 18px 5%; background: white; display:flex; justify-content:space-between; align-items:center;">
+
+    <a href="{% url 'home' %}"
+       style="text-decoration:none; color:#f36b35; font-weight:bold;">
+        ← Food Cravings | Home
+    </a>
+
+    <button type="button" onclick="showCart()"
+            style="background:#f36b35; color:white; border:none; padding:10px 18px; border-radius:8px; cursor:pointer;">
+        🛒 My Cart (<span id="cart-count">0</span>)
+    </button>
+
+</nav>
+
+
+<!-- RESTAURANT DETAILS -->
+<main class="restaurant-detail">
+
+    <section class="restaurant-banner">
+
+        {% if restaurant.restaurant_image %}
+            <img src="{{ restaurant.restaurant_image.url }}"
+                 alt="{{ restaurant.restaurant_name }}">
+        {% endif %}
+
+        <div>
+            <h1>{{ restaurant.restaurant_name }}</h1>
+            <p>{{ restaurant.description }}</p>
+            <p>📍 {{ restaurant.address }}</p>
+        </div>
+
+    </section>
+
+
+    <!-- MENU -->
+    <section>
+
+        <div class="menu-heading">
+            <h2>Our Menu</h2>
+            <p>Explore delicious food from {{ restaurant.restaurant_name }}</p>
+        </div>
+
+        <div class="menu-grid">
+
+            {% for item in menu_items %}
+
+                <article class="menu-card">
+
+                    <!-- FOOD IMAGE -->
+                    {% if item.food_image_url %}
+                        <img src="{{ item.food_image_url }}"
+                             alt="{{ item.food_name }}">
+
+                    {% elif item.food_image %}
+                        <img src="{{ item.food_image.url }}"
+                             alt="{{ item.food_name }}">
+
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600"
+                             alt="{{ item.food_name }}">
+                    {% endif %}
+
+
+                    <div class="menu-info">
+
+                        <h3>{{ item.food_name }}</h3>
+
+                        <p class="menu-description">
+                            {{ item.description }}
+                        </p>
+
+                        <div class="menu-bottom">
+
+                            <span class="menu-price">
+                                ₹{{ item.price }}
+                            </span>
+
+                            <button
+                                type="button"
+                                class="add-cart-btn"
+                                data-name="{{ item.food_name }}"
+                                data-price="{{ item.price }}"
+                                data-image="{% if item.food_image_url %}{{ item.food_image_url }}{% elif item.food_image %}{{ item.food_image.url }}{% else %}https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600{% endif %}"
+                                onclick="addMenuItem(this)">
+                                + Add to Cart
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <p class="empty-menu">
+                    No food items available right now. Check back soon!
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- CART POPUP -->
+<div id="cart-modal" class="cart-modal"
+     style="display:none;"
+     onclick="if(event.target === this) closeCart();">
+
+    <div class="cart-content">
+
+        <div class="cart-header">
+            <h2>My Shopping Cart 🛒</h2>
+            <button type="button" class="close-cart" onclick="closeCart()">×</button>
+        </div>
+
+        <div id="cart-items"></div>
+
+        <div class="cart-summary">
+
+            <div>
+                <span>Subtotal</span>
+                <strong>₹<span id="cart-subtotal">0.00</span></strong>
+            </div>
+
+            <div class="cart-total">
+                <span>Total</span>
+                <span>₹<span id="cart-total">0.00</span></span>
+            </div>
+
+        </div>
+
+        <div class="cart-actions">
+
+            <button type="button" class="continue-btn" onclick="closeCart()">
+                Continue Shopping
+            </button>
+
+            <button type="button" class="checkout-btn" onclick="checkout()">
+                Proceed to Checkout →
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CART JAVASCRIPT -->
+<script>
+    // Load the same shared cart used by the homepage
+    let cart = JSON.parse(localStorage.getItem("foodCravingsCart") || "[]");
+
+    function saveCart() {
+        localStorage.setItem("foodCravingsCart", JSON.stringify(cart));
+    }
+
+
+    // Add a restaurant menu item
+    function addMenuItem(button) {
+
+        const name = button.dataset.name;
+        const price = button.dataset.price;
+        const image = button.dataset.image;
+
+        addToCart(
+            name,
+            price,
+            image,
+            "{{ restaurant.restaurant_name|escapejs }}"
+        );
+    }
+
+
+    // Common cart function
+    function addToCart(name, price, image = "", restaurant = "Food Cravings") {
+
+
+        const existingItem = cart.find(item =>
+            item.name === name &&
+            item.restaurant === restaurant
+        );
+
+        if (existingItem) {
+
+            existingItem.quantity++;
+
+            if (image) {
+                existingItem.image = image;
+            }
+
+        } else {
+
+            cart.push({
+                name: name,
+                price: Number(price),
+                quantity: 1,
+                image: image,
+                restaurant: restaurant
+            });
+
+        }
+
+        saveCart();
+        updateCart();
+
+    }
+
+
+    // Display cart items
+    function updateCart() {
+
+        const count = cart.reduce(
+            (sum, item) => sum + Number(item.quantity || 0),
+            0
+        );
+
+        const countElement = document.getElementById("cart-count");
+
+        if (countElement) {
+            countElement.textContent = count;
+        }
+
+        const total = cart.reduce(
+            (sum, item) =>
+                sum + Number(item.price) * Number(item.quantity),
+            0
+        );
+
+        const totalElement = document.getElementById("cart-total");
+        const subtotalElement = document.getElementById("cart-subtotal");
+
+        if (totalElement) {
+            totalElement.textContent = total.toFixed(2);
+        }
+
+        if (subtotalElement) {
+            subtotalElement.textContent = total.toFixed(2);
+        }
+
+        const cartItems = document.getElementById("cart-items");
+
+        cartItems.innerHTML = "";
+
+        if (cart.length === 0) {
+
+            cartItems.innerHTML = `
+                <div class="empty-cart">
+                    <div style="font-size:45px;">🛒</div>
+                    <h3>Your cart is empty!</h3>
+                    <p>Explore delicious dishes and add your favourites.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+
+        cart.forEach((item, index) => {
+
+            const row = document.createElement("div");
+            row.className = "cart-item";
+
+            const img = document.createElement("img");
+
+            img.src = item.image ||
+                "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200";
+
+            img.alt = item.name;
+
+
+            const info = document.createElement("div");
+            info.className = "cart-item-info";
+
+            const name = document.createElement("h4");
+            name.textContent = item.name;
+
+            const restaurant = document.createElement("p");
+            restaurant.textContent = item.restaurant || "Food Cravings";
+
+            const price = document.createElement("div");
+            price.className = "cart-item-price";
+
+            price.textContent =
+                "₹" + (Number(item.price) * Number(item.quantity)).toFixed(2);
+
+
+            // Quantity controls
+            const controls = document.createElement("div");
+            controls.className = "quantity-controls";
+
+            const minus = document.createElement("button");
+            minus.type = "button";
+            minus.textContent = "−";
+            minus.onclick = () => changeQuantity(index, -1);
+
+            const quantity = document.createElement("span");
+            quantity.textContent = item.quantity;
+
+            const plus = document.createElement("button");
+            plus.type = "button";
+            plus.textContent = "+";
+            plus.onclick = () => changeQuantity(index, 1);
+
+            controls.append(minus, quantity, plus);
+
+
+            // Remove button
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "remove-item";
+            remove.textContent = "Remove";
+
+            remove.onclick = () => removeItem(index);
+
+
+            info.append(
+                name,
+                restaurant,
+                price,
+                controls,
+                remove
+            );
+
+            row.append(img, info);
+
+            cartItems.appendChild(row);
+
+        });
+
+    }
+
+
+    // Increase or decrease quantity
+    function changeQuantity(index, amount) {
+
+        if (!cart[index]) return;
+
+        cart[index].quantity =
+            Number(cart[index].quantity) + amount;
+
+        if (cart[index].quantity <= 0) {
+            cart.splice(index, 1);
+        }
+
+        saveCart();
+        updateCart();
+
+    }
+
+
+    // Remove item
+    function removeItem(index) {
+
+        cart.splice(index, 1);
+
+        saveCart();
+        updateCart();
+
+    }
+
+
+    // Open cart
+    function showCart() {
+
+        updateCart();
+
+        document.getElementById("cart-modal").style.display = "flex";
+
+    }
+
+
+    // Close cart
+    function closeCart() {
+
+        document.getElementById("cart-modal").style.display = "none";
+
+    }
+
+
+    // Demo checkout
+    function checkout() {
+
+        if (cart.length === 0) {
+
+            alert("Your cart is empty!");
+            return;
+
+        }
+
+        alert(
+            "Your cart is ready! Checkout will be connected to Django next. ❤️"
+        );
+
+    }
+
+
+    // Initial cart display
+    updateCart();
+
+</script>
+
+</body>
+</html>

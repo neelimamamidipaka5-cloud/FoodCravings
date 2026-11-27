@@ -488,3 +488,51 @@ img {
         padding: 40px 20px;
     }
 }
+.restaurant-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.restaurant-card-link .food-card {
+    height: 100%;
+    cursor: pointer;
+}
+
+.restaurant-card-link:hover .food-card {
+    transform: translateY(-5px);
+    transition: transform 0.2s ease;
+}
+/* ADD TO CART SUCCESS MESSAGE */
+
+.cart-toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #29221e;
+    color: white;
+    padding: 15px 22px;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    z-index: 10000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+    transition: all 0.3s ease;
+    font-size: 14px;
+}
+
+.cart-toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+@media (max-width: 520px) {
+    .cart-toast {
+        right: 15px;
+        left: 15px;
+        bottom: 20px;
+        text-align: center;
+    }
+}
